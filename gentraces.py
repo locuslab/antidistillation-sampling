@@ -122,6 +122,9 @@ class CachedModelWrapper:
     """
     def __init__(self, model):
         self.model = model
+        self.reset_cache()
+
+    def reset_cache(self):
         self.past_key_values = None
         self.last_position = 0
 
@@ -372,6 +375,11 @@ def main(cfg: DictConfig):
             self.eps = eps
             self.attention_mask = attention_mask
             self.repetition_penalty = repetition_penalty
+
+            # A new processor starts a separate generate() call. Even a prompt
+            # one token longer than the previous batch is not a continuation.
+            student.reset_cache()
+            dstudent.reset_cache()
 
         def __call__(self, input_ids: torch.LongTensor, scores: torch.FloatTensor) -> torch.FloatTensor:
             # Pad attention mask to match current sequence length
