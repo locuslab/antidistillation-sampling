@@ -51,6 +51,14 @@ When you run `pipeline.sh`, it executes these stages:
 - These gradients are used for antidistillation sampling to modify the teacher's outputs
 - Saves gradients for use in subsequent stages
 
+Earlier versions discarded the result of the gradient sum across processes.
+With DDP this made the saved gradients smaller by a factor of the world size.
+Use a fresh experiment directory to recompute `student_grads.pt` and downstream
+traces when comparing runs. The pipeline skips stages whose outputs already exist.
+To reproduce an earlier perturbation when the only difference is this scale
+factor, divide both `eps` and `lam` by the original world size. This preserves
+both the parameter step and the `lam / (2 * eps)` multiplier in `gentraces.py`.
+
 #### Stages 3-6: Hyperparameter Sweep
 The pipeline tests multiple combinations of hyperparameters that trade off nominal teacher utility for antidistillation strength.
 

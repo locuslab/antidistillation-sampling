@@ -256,8 +256,9 @@ if __name__ == "__main__":
 
     # Reduce gradients across all processes and compute averages
     for name in grads:
-        # Sum gradients from all processes
-        accelerator.reduce(grads[name], reduction="sum")
+        # Accelerate reduces a copy. DDP already averaged each backward pass
+        # across ranks, so recover the sum before dividing by the global count.
+        grads[name] = accelerator.reduce(grads[name], reduction="sum")
         if accelerator.is_main_process:
             # Compute average gradient by dividing by total number of samples
             grads[name] = grads[name] / total_samples
